@@ -1,0 +1,33 @@
+{
+  "name": "smart-cors",
+  "version": "1.0.0",
+  "description": "Intelligent, self-debugging, zero-config CORS middleware for Node.js with automated wildcard subdomains, error recovery, configuration validator, and interactive live CLI monitor.",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "bin": {
+    "smart-cors": "./src/cli/monitor.js"
+  },
+  "scripts": {
+    "test": "node --test test/**/*.test.js"
+  },
+  "keywords": [
+    "cors",
+    "middleware",
+    "express",
+    "node",
+    "smart",
+    "debug",
+    "security",
+    "wildcard",
+    "subdomain"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Coderkube-App/smart-cors.git"
+  },
+  "author": "Ammar Shaikh",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

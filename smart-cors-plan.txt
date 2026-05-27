@@ -1,0 +1,388 @@
+
+
+smart-cors
+  Intelligent CORS Middleware for Node.js  
+
+Complete Package Plan — V1 through V3
+Features  •  Architecture  •  Error Handling  •  Roadmap
+
+DEBUGGING
+SMART
+SECURE
+OBSERVABLE
+
+1. Package Overview
+
+smart-cors is an intelligent CORS middleware for Node.js that goes beyond just applying rules. Every blocked request comes with a structured explanation of why it was blocked and a concrete suggestion for how to fix it.
+
+Core Problem  The existing cors package is silent. It blocks requests but tells the developer nothing. Developers waste 30+ minutes on errors that have a known fix.
+
+Core Solution  smart-cors adds a diagnostic and suggestion layer on top of CORS rule enforcement — making it the first CORS middleware that debugs itself.
+
+1.1 What Makes It Different
+Feature
+cors (npm)
+smart-cors
+Apply CORS rules
+Yes
+Yes — with validation
+Wildcard subdomains *.domain.com
+No
+Yes — built-in
+Auto localhost in dev
+No
+Yes — zero config
+Preflight auto-handling
+Manual setup
+Automatic
+Config conflict detection
+No
+Yes — with fix hints
+Human-readable debug logs
+No
+Yes — structured output
+Suggestion engine
+No
+Yes — per blocked request
+Security warnings
+No
+Yes — dangerous combos flagged
+Environment awareness
+No
+Yes — dev / prod auto-mode
+Analytics & blocked logs
+No
+Yes — optional module
+CLI monitor
+No
+Yes — npx smart-cors monitor
+
+2. V1 Features — Must Build
+
+These are the features that define the product. All must ship in V1. Without them smart-cors is just a re-wrapped cors package.
+
+2.1 Core Features Table
+Feature
+What it does
+Priority
+Environment Detection
+Auto-detect dev/prod from NODE_ENV. Apply loose rules in dev, strict in prod
+MUST HAVE
+Auto Localhost
+Allow all localhost:* and 127.0.0.1 automatically in development
+MUST HAVE
+Wildcard Subdomains
+Support *.domain.com patterns in the origins array
+MUST HAVE
+Auto Preflight
+Handle OPTIONS requests automatically — no app.options() needed
+MUST HAVE
+Config Validator
+Detect bad config on startup — throw with message + fix before server starts
+MUST HAVE
+Debug Mode
+Structured per-request log: origin, method, path, status, reason
+MUST HAVE
+Suggestion Engine
+Analyze blocked requests and output the exact config line to add
+MUST HAVE
+Security Checks
+Flag dangerous combos like credentials:true + origin:* at startup
+MUST HAVE
+Safe Prod Defaults
+Zero-config production mode defaults to strict — no wildcards, no *
+MUST HAVE
+Analytics (basic)
+In-memory counter: total, allowed, blocked, top origins
+SHOULD HAVE
+CLI Monitor
+npx smart-cors monitor — live terminal dashboard
+SHOULD HAVE
+
+2.2 Environment Detection
+The package reads NODE_ENV on startup and switches behaviour automatically. No config required.
+
+// Development (NODE_ENV=development)
+// Automatically allows:
+//   localhost:*  (any port)
+//   127.0.0.1:*
+//   [::1]  (IPv6 localhost)
+
+// Production (NODE_ENV=production)
+// Strict mode — only explicit origins allowed
+// Wildcards disabled unless explicitly configured
+// Warning logged if no origins array provided
+
+2.3 Wildcard Subdomain Matching
+Instead of listing every subdomain, allow *.client.com and match all subdomains dynamically.
+
+function wildcardMatch(pattern, origin) {
+  const regex = new RegExp(
+    '^' + pattern.replace(/\./g, '\\.').replace('*', '[a-z0-9-]+') + '$'
+  );
+  return regex.test(origin);
+}
+
+Edge Case  Do NOT use .* — it matches across dots and would allow evil.notclient.com. Use [a-z0-9-]+ to match only a single subdomain label.
+
+2.4 Config Validator — Startup Checks
+Run before the server starts. Throw immediately if the config is invalid so the developer sees it in terminal during startup — not at runtime.
+
+Checks to run on startup:
+credentials: true + origin: '*'  →  always invalid, throw error
+methods: ['*'] in production  →  security warning, not a throw
+No origins provided in production  →  warn that all origins will be blocked
+origin is a string, not an array  →  auto-convert and warn
+Empty origins array in production  →  warn developer
+
+// Example output on startup
+[smart-cors] Config Error: credentials: true cannot be combined
+  with origin: '*'. This combination is always rejected by browsers.
+
+  Fix: Replace origin: '*' with your actual frontend URL:
+    origins: ['https://app.example.com']
+
+2.5 Suggestion Engine — Per Blocked Request
+When a request is blocked, analyze the origin and produce a contextual fix suggestion. This is the core differentiator of the package.
+
+Detection rules:
+Origin contains vercel.app  →  suggest adding *.vercel.app
+Origin contains netlify.app  →  suggest adding *.netlify.app
+Origin contains localhost  →  suggest enabling dev mode or adding localhost:PORT
+Origin matches *.domain.com pattern  →  suggest wildcard entry
+Origin is production URL not in list  →  suggest exact origin addition
+credentials: true + wildcard present  →  suggest removing wildcard + list specific origins
+
+[smart-cors] Request Blocked
+  Origin:     https://preview-abc123.vercel.app
+  Method:     POST
+  Path:       /api/users
+  Reason:     Origin not in allowed list
+
+  Suggested fix — add to your config:
+    origins: ['*.vercel.app']
+
+3. Error Scenarios — What to Handle
+
+These are all the real-world scenarios that break CORS for developers. smart-cors must handle every one of them.
+
+Scenario
+What developer sees
+What smart-cors does
+credentials:true + origin:*
+Browser blocks request silently
+Detect combo → throw config error with fix
+Missing preflight (OPTIONS)
+POST/DELETE silently blocked
+Auto-handle OPTIONS — no setup needed
+localhost port mismatch
+Works on :3000, breaks on :5173
+Allow all localhost:* in dev mode
+Preview deploy URL blocked
+Vercel/Netlify preview broken
+Suggest *.vercel.app or *.netlify.app pattern
+Wildcard subdomain missing
+New client subdomain breaks prod
+Support *.domain.com pattern natively
+methods:['*'] in production
+Overly permissive — security risk
+Warn in console + block if securityChecks:true
+No CORS headers on error responses
+401/500 errors trigger CORS error instead
+Ensure headers added to all responses
+Proxy strips CORS headers
+Headers set but browser still blocks
+Detect proxy env — warn developer
+
+4. Edge Cases — Do Not Ignore
+
+These are the subtle situations that most CORS packages miss. Handling them separates a good package from a great one.
+
+4.1 Error Responses Must Include CORS Headers
+When a route throws a 401, 403, or 500 error, most CORS middleware does not add headers to error responses. The browser sees a CORS error instead of the actual error — this is deeply confusing.
+Rule  Always set CORS headers first, before any route handler runs. Use middleware ordering — CORS must be registered before auth middleware.
+
+4.2 Proxy and Reverse Proxy Environments
+When deployed behind nginx, AWS ALB, or Cloudflare, the X-Forwarded-For header changes the apparent origin. Developers set CORS correctly but traffic still breaks because the proxy strips or re-adds headers.
+Detection  Check for X-Forwarded-Host and x-forwarded-proto in incoming headers. If detected, log a warning that a proxy is present and headers may be duplicated.
+
+4.3 Vary Header for Cached Responses
+Always add Vary: Origin when the origin is dynamic. Without it, CDNs and browsers cache CORS responses for one origin and serve them to another — breaking other users.
+
+4.4 Non-Standard Ports on Localhost
+Developers run Vite on :5173, React on :3000, SvelteKit on :5000. In strict mode, these are different origins. The package must allow all localhost ports in dev mode without the developer listing them.
+
+4.5 Null Origin (file:// and Postman)
+Requests from file:// or sandboxed iframes send Origin: null. Never reflect 'null' as an allowed origin — this is a security hole. Either block null explicitly or allow it intentionally with a warning.
+
+4.6 Content-Type Preflight Trigger
+Simple requests (GET, POST with application/x-www-form-urlencoded) do not trigger a preflight. But POST with application/json does. Many developers do not know this. Include this explanation in the debug output when preflight fails.
+
+5. Folder Structure & Responsibilities
+
+
+File
+Responsibility
+src/middleware/corsMiddleware.js
+Core CORS logic — reads config, checks origin, sets headers
+src/middleware/preflightHandler.js
+Auto-handles OPTIONS requests, returns 204 with correct headers
+src/validators/configValidator.js
+Validates user config on startup — catches bad combos early
+src/validators/securityValidator.js
+Detects dangerous configs (wildcard+credentials, methods:*)
+src/matchers/originMatcher.js
+Matches incoming origin against allowed list (exact + wildcard)
+src/matchers/wildcardMatcher.js
+Regex engine for *.domain.com style patterns
+src/debugger/requestDebugger.js
+Structured debug output per request — origin, method, status, reason
+src/debugger/suggestionEngine.js
+Analyzes blocked request and suggests config fix
+src/analytics/requestLogger.js
+Logs allowed/blocked requests to memory or file
+src/analytics/metricsCollector.js
+Aggregates counts — total, allowed, blocked, top origins
+src/utils/envDetector.js
+Detects NODE_ENV, CI, preview deploy environments
+src/utils/logger.js
+Formatted console output with color coding and severity levels
+src/cli/monitor.js
+CLI dashboard — npx smart-cors monitor
+index.js
+Main export — smartCors() factory function
+package.json
+Package metadata, dependencies, CLI bin entry
+
+6. Full Config Schema
+
+
+smartCors({
+  // Environment
+  environment: 'auto',        // 'auto' | 'development' | 'production'
+
+  // Origins
+  origins: [],                // string[] — supports *.domain.com
+  devOrigins: [],             // Only active in development
+  productionOrigins: [],      // Only active in production
+
+  // Request config
+  credentials: false,         // true requires explicit origins
+  methods: ['GET','POST'],    // Allowed HTTP methods
+  headers: [],               // Allowed request headers
+  exposedHeaders: [],         // Headers browser can read
+  maxAge: 86400,             // Preflight cache (seconds)
+
+  // Behaviour
+  autoPreflight: true,        // Auto-handle OPTIONS
+  allowAllInDev: true,        // Allow all localhost in dev
+
+  // Debugging
+  debug: false,              // Structured per-request logs
+  suggestFixes: true,        // Suggestion engine on blocked
+  securityChecks: true,      // Warn on dangerous configs
+
+  // Analytics
+  analytics: false,          // Track request metrics
+  analyticsFile: null,       // Write logs to file path
+}),
+
+7. Version Roadmap
+
+
+V1 — Core Package
+Focus: Make the most useful debugging CORS middleware on npm. Beat the cors package on developer experience.
+
+Environment detection + auto localhost
+Wildcard subdomain matching
+Auto preflight handling
+Config validator with startup errors
+Debug mode — structured per-request logs
+Suggestion engine — per blocked request
+Security checks — dangerous config detection
+Basic analytics — in-memory counters
+CLI monitor — npx smart-cors monitor
+
+V2 — Observability Layer
+Focus: Make blocked requests visible and reportable. Useful for teams managing production apps.
+
+Persistent request log — write to file or stdout
+Blocked origin history — last N blocked requests
+Export reports — JSON/CSV of allowed and blocked
+Web dashboard — local server showing live metrics
+Alert on repeated blocks from same origin
+
+V3 — Enterprise / SaaS
+Focus: Dynamic config without restart. Useful for multi-tenant SaaS with customer subdomains.
+
+Database-driven origin list — MySQL / Postgres
+Redis caching — fast origin lookups at scale
+Runtime config updates — no server restart needed
+Tenant support — per-tenant origin lists
+Webhook alerts — notify on repeated blocked origins
+Framework adapters — NestJS, Fastify, Koa, Hapi
+
+8. Usage Examples
+
+
+Minimal (zero config)
+const smartCors = require('smart-cors');
+app.use(smartCors());
+// Auto-detects NODE_ENV
+// Allows all localhost in dev
+// Strict in production
+
+With debug mode
+app.use(smartCors({
+  origins: ['https://app.company.com'],
+  credentials: true,
+  debug: true,
+  suggestFixes: true,
+}));
+
+Wildcard subdomains
+app.use(smartCors({
+  origins: [
+    'https://app.company.com',
+    '*.staging.company.com',
+    '*.vercel.app',
+  ],
+  credentials: true,
+}));
+
+Production hardened
+app.use(smartCors({
+  environment: 'production',
+  origins: ['https://app.company.com'],
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE'],
+  securityChecks: true,
+  analytics: true,
+}));
+
+9. What NOT to Build in V1
+
+Keep V1 focused. The following are real risks to shipping:
+
+Skip in V1  Database-driven origins — too complex, needed by <1% of V1 users
+
+Skip in V1  Redis integration — premature until the package has users
+
+Skip in V1  Web analytics dashboard — a full web server is scope creep for a middleware package
+
+Skip in V1  Framework adapters (NestJS, Fastify) — ship Express first, adapters in V2
+
+Skip in V1  AI explanation mode — the suggestion engine already does this without an API call
+
+10. Success Metrics for V1
+
+
+100+ GitHub stars within 30 days of launch
+Zero open bugs in core CORS rule enforcement
+Suggestion engine covers all 8 error scenarios in Section 3
+Works with Express, Koa (basic), and Fastify without changes
+README includes working code examples for all config options
+Test coverage above 80% for middleware and validators
+Package size under 50KB unpacked — no unnecessary dependencies
+
+  smart-cors  —  CORS that explains itself  
