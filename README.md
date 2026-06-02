@@ -1,8 +1,7 @@
- # smart-cors ⚡
+# smart-cors ⚡
 
 ### *CORS that explains itself.*
 
-<p align="center">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520" width="100%" height="100%">
   <defs>
     <!-- Import Modern Inter and JetBrains Mono fonts -->
@@ -560,7 +559,7 @@
     <rect x="15" y="45" width="410" height="325" fill="none" stroke="#38bdf8" stroke-width="1.5" opacity="0.04" />
   </g>
 </svg>
-</p>
+
 
 `smart-cors` is an intelligent, self-debugging CORS middleware for Node.js. It goes beyond simple rule enforcement by validating your configurations on server startup, supporting wildcard subdomain matching, ensuring headers remain attached to error responses, and diagnosing blocked requests with copy-pasteable terminal solutions. It also features a real-time terminal monitor dashboard.
 
