@@ -1,6 +1,6 @@
 
 
-smart-cors
+node-smart-cors
   Intelligent CORS Middleware for Node.js  
 
 Complete Package Plan — V1 through V3
@@ -13,16 +13,16 @@ OBSERVABLE
 
 1. Package Overview
 
-smart-cors is an intelligent CORS middleware for Node.js that goes beyond just applying rules. Every blocked request comes with a structured explanation of why it was blocked and a concrete suggestion for how to fix it.
+node-smart-cors is an intelligent CORS middleware for Node.js that goes beyond just applying rules. Every blocked request comes with a structured explanation of why it was blocked and a concrete suggestion for how to fix it.
 
 Core Problem  The existing cors package is silent. It blocks requests but tells the developer nothing. Developers waste 30+ minutes on errors that have a known fix.
 
-Core Solution  smart-cors adds a diagnostic and suggestion layer on top of CORS rule enforcement — making it the first CORS middleware that debugs itself.
+Core Solution  node-smart-cors adds a diagnostic and suggestion layer on top of CORS rule enforcement — making it the first CORS middleware that debugs itself.
 
 1.1 What Makes It Different
 Feature
 cors (npm)
-smart-cors
+node-smart-cors
 Apply CORS rules
 Yes
 Yes — with validation
@@ -55,11 +55,11 @@ No
 Yes — optional module
 CLI monitor
 No
-Yes — npx smart-cors monitor
+Yes — npx node-smart-cors monitor
 
 2. V1 Features — Must Build
 
-These are the features that define the product. All must ship in V1. Without them smart-cors is just a re-wrapped cors package.
+These are the features that define the product. All must ship in V1. Without them node-smart-cors is just a re-wrapped cors package.
 
 2.1 Core Features Table
 Feature
@@ -96,7 +96,7 @@ Analytics (basic)
 In-memory counter: total, allowed, blocked, top origins
 SHOULD HAVE
 CLI Monitor
-npx smart-cors monitor — live terminal dashboard
+npx node-smart-cors monitor — live terminal dashboard
 SHOULD HAVE
 
 2.2 Environment Detection
@@ -136,7 +136,7 @@ origin is a string, not an array  →  auto-convert and warn
 Empty origins array in production  →  warn developer
 
 // Example output on startup
-[smart-cors] Config Error: credentials: true cannot be combined
+[node-smart-cors] Config Error: credentials: true cannot be combined
   with origin: '*'. This combination is always rejected by browsers.
 
   Fix: Replace origin: '*' with your actual frontend URL:
@@ -153,7 +153,7 @@ Origin matches *.domain.com pattern  →  suggest wildcard entry
 Origin is production URL not in list  →  suggest exact origin addition
 credentials: true + wildcard present  →  suggest removing wildcard + list specific origins
 
-[smart-cors] Request Blocked
+[node-smart-cors] Request Blocked
   Origin:     https://preview-abc123.vercel.app
   Method:     POST
   Path:       /api/users
@@ -164,11 +164,11 @@ credentials: true + wildcard present  →  suggest removing wildcard + list spec
 
 3. Error Scenarios — What to Handle
 
-These are all the real-world scenarios that break CORS for developers. smart-cors must handle every one of them.
+These are all the real-world scenarios that break CORS for developers. node-smart-cors must handle every one of them.
 
 Scenario
 What developer sees
-What smart-cors does
+What node-smart-cors does
 credentials:true + origin:*
 Browser blocks request silently
 Detect combo → throw config error with fix
@@ -248,7 +248,7 @@ Detects NODE_ENV, CI, preview deploy environments
 src/utils/logger.js
 Formatted console output with color coding and severity levels
 src/cli/monitor.js
-CLI dashboard — npx smart-cors monitor
+CLI dashboard — npx node-smart-cors monitor
 index.js
 Main export — smartCors() factory function
 package.json
@@ -301,7 +301,7 @@ Debug mode — structured per-request logs
 Suggestion engine — per blocked request
 Security checks — dangerous config detection
 Basic analytics — in-memory counters
-CLI monitor — npx smart-cors monitor
+CLI monitor — npx node-smart-cors monitor
 
 V2 — Observability Layer
 Focus: Make blocked requests visible and reportable. Useful for teams managing production apps.
@@ -326,7 +326,7 @@ Framework adapters — NestJS, Fastify, Koa, Hapi
 
 
 Minimal (zero config)
-const smartCors = require('smart-cors');
+const smartCors = require('node-smart-cors');
 app.use(smartCors());
 // Auto-detects NODE_ENV
 // Allows all localhost in dev
@@ -385,4 +385,4 @@ README includes working code examples for all config options
 Test coverage above 80% for middleware and validators
 Package size under 50KB unpacked — no unnecessary dependencies
 
-  smart-cors  —  CORS that explains itself  
+  node-smart-cors  —  CORS that explains itself  

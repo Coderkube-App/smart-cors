@@ -17,7 +17,7 @@ const colors = {
   white: '\x1b[37m'
 };
 
-const prefix = `${colors.bold}${colors.cyan}[smart-cors]${colors.reset}`;
+const prefix = `${colors.bold}${colors.cyan}[node-smart-cors]${colors.reset}`;
 
 function info(msg) {
   console.log(`${prefix} ${msg}`);

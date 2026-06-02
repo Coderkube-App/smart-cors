@@ -1,5 +1,5 @@
 /**
- * Suggestion engine for smart-cors.
+ * Suggestion engine for node-smart-cors.
  * Formulates helpful diagnostic hints and copy-pasteable config fixes for blocked requests.
  */
 

@@ -69,7 +69,7 @@ function syncToFile(config) {
 
   const filePath = config.analyticsFile
     ? path.resolve(config.analyticsFile)
-    : path.join(process.cwd(), '.smart-cors-analytics.json');
+    : path.join(process.cwd(), '.node-smart-cors-analytics.json');
 
   try {
     const data = JSON.stringify(
@@ -98,7 +98,7 @@ function syncToFile(config) {
 function cleanupFile(config) {
   const filePath = config.analyticsFile
     ? path.resolve(config.analyticsFile)
-    : path.join(process.cwd(), '.smart-cors-analytics.json');
+    : path.join(process.cwd(), '.node-smart-cors-analytics.json');
 
   try {
     if (fs.existsSync(filePath)) fs.unlinkSync(filePath);

@@ -1,5 +1,5 @@
 /**
- * Persistent request logger for smart-cors.
+ * Persistent request logger for node-smart-cors.
  * Handles append-only log files for long-term request auditing.
  */
 
@@ -28,7 +28,7 @@ function appendLogToFile(filePath, logEntry) {
     fs.appendFileSync(filePath, logLine, 'utf-8');
   } catch (e) {
     // Log the warning but do not throw — never disrupt the request pipeline
-    console.error(`[smart-cors] Failed to write persistent analytics log: ${e.message}`);
+    console.error(`[node-smart-cors] Failed to write persistent analytics log: ${e.message}`);
   }
 }
 

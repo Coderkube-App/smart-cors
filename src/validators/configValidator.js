@@ -1,5 +1,5 @@
 /**
- * Schema and validation logic for smart-cors configuration on startup.
+ * Schema and validation logic for node-smart-cors configuration on startup.
  */
 
 const logger = require('../utils/logger');
@@ -47,7 +47,7 @@ function validateConfig(userConfig = {}) {
       logger.warn(`Config field '${field}' was provided as a string. Auto-converting to array.`);
       config[field] = [config[field]];
     } else if (!Array.isArray(config[field])) {
-      throw new Error(`[smart-cors] Config Error: '${field}' must be an array of strings, got: ${typeof config[field]}`);
+      throw new Error(`[node-smart-cors] Config Error: '${field}' must be an array of strings, got: ${typeof config[field]}`);
     }
   }
 
@@ -56,7 +56,7 @@ function validateConfig(userConfig = {}) {
 
   // 4. Validate environment option
   if (!['development', 'production'].includes(config.environment)) {
-    throw new Error(`[smart-cors] Config Error: 'environment' must be 'auto', 'development', or 'production'.`);
+    throw new Error(`[node-smart-cors] Config Error: 'environment' must be 'auto', 'development', or 'production'.`);
   }
 
   // 5. Critical check: credentials: true + origin: '*'
@@ -74,7 +74,7 @@ Suggested Fix:
   })
 `;
     logger.error(errorMsg, suggestFix);
-    throw new Error(`[smart-cors] Config Error: ${errorMsg}`);
+    throw new Error(`[node-smart-cors] Config Error: ${errorMsg}`);
   }
 
   // 6. MaxAge type checking
@@ -94,7 +94,7 @@ Suggested Fix:
   // 8. Warn if user added OPTIONS to methods (it's handled internally)
   if (config.methods.includes('OPTIONS')) {
     logger.warn(
-      `You have 'OPTIONS' in your methods list. smart-cors handles OPTIONS preflight requests internally. ` +
+      `You have 'OPTIONS' in your methods list. node-smart-cors handles OPTIONS preflight requests internally. ` +
       `You can safely remove 'OPTIONS' from your methods array.`
     );
   }

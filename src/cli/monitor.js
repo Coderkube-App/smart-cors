@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
 /**
- * smart-cors live terminal dashboard monitor.
- * npx smart-cors monitor
+ * node-smart-cors live terminal dashboard monitor.
+ * npx node-smart-cors monitor
  */
 
 const fs = require('fs');
@@ -29,7 +29,7 @@ const c = {
 
 // ── Locate state file ─────────────────────────────────────────────────────────
 const args = process.argv.slice(2);
-let stateFilePath = path.join(process.cwd(), '.smart-cors-analytics.json');
+let stateFilePath = path.join(process.cwd(), '.node-smart-cors-analytics.json');
 
 const fileArgIndex = args.indexOf('--file');
 if (fileArgIndex !== -1 && args[fileArgIndex + 1]) {
@@ -46,7 +46,7 @@ function getProgressBar(percent, width = 15) {
 function renderSetupScreen() {
   process.stdout.write(c.clear);
   console.log(`${c.bold}${c.cyan}┌────────────────────────────────────────────────────────┐${c.reset}`);
-  console.log(`${c.bold}${c.cyan}│             smart-cors Live CLI Monitor                │${c.reset}`);
+  console.log(`${c.bold}${c.cyan}│           node-smart-cors Live CLI Monitor             │${c.reset}`);
   console.log(`${c.bold}${c.cyan}└────────────────────────────────────────────────────────┘${c.reset}`);
   console.log('');
   console.log(`  ${c.yellow}Status: Waiting for active server telemetry...${c.reset}`);
@@ -54,7 +54,7 @@ function renderSetupScreen() {
   console.log('');
   console.log(`  ${c.bold}How to enable live analytics monitoring:${c.reset}`);
   console.log('');
-  console.log(`  ${c.green}1.${c.reset} Add ${c.bold}analytics: true${c.reset} to your smart-cors config:`);
+  console.log(`  ${c.green}1.${c.reset} Add ${c.bold}analytics: true${c.reset} to your node-smart-cors config:`);
   console.log(`     ${c.gray}app.use(smartCors({ analytics: true }));${c.reset}`);
   console.log('');
   console.log(`  ${c.green}2.${c.reset} Start your Node.js server.`);
@@ -85,7 +85,7 @@ function renderDashboard(data) {
 
   // ── Header ──────────────────────────────────────────────────────────────────
   console.log(
-    `${c.bold}${c.cyan}smart-cors MONITOR${c.reset}` +
+    `${c.bold}${c.cyan}node-smart-cors MONITOR${c.reset}` +
     ` | Env: ${envColor}${c.bold}${env}${c.reset}` +
     ` | Last Update: ${c.dim}${lastUpdatedStr}${c.reset}`
   );

@@ -11,7 +11,7 @@ const { recordRequest, cleanupFile } = require('../analytics/metricsCollector');
 const { appendLogToFile } = require('../analytics/requestLogger');
 
 /**
- * Factory function to create smart-cors middleware.
+ * Factory function to create node-smart-cors middleware.
  *
  * @param {Object} userConfig - Configuration overrides
  * @returns {Function} Express-compatible middleware (req, res, next)

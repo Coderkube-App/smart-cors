@@ -96,17 +96,17 @@ export interface SmartCorsOptions {
 
     /**
      * Custom file path for the analytics IPC JSON file.
-     * Defaults to '.smart-cors-analytics.json' in process.cwd().
+     * Defaults to '.node-smart-cors-analytics.json' in process.cwd().
      * @default null
      */
     analyticsFile?: string | null;
 }
 
 /**
- * Creates a smart-cors Express middleware instance.
+ * Creates a node-smart-cors Express middleware instance.
  *
  * @example
- * import smartCors from 'smart-cors';
+ * import smartCors from 'node-smart-cors';
  * app.use(smartCors({ origins: ['https://myapp.com'] }));
  */
 declare function smartCors(options?: SmartCorsOptions): RequestHandler;

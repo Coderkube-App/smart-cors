@@ -1,5 +1,5 @@
 /**
- * Deep security auditor for smart-cors.
+ * Deep security auditor for node-smart-cors.
  * Performs runtime and startup evaluations of security risks.
  */
 

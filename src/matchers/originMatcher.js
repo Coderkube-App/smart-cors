@@ -19,7 +19,7 @@ function isLocalhost(hostname) {
  * Matches the incoming request's origin against configured allowed origins.
  *
  * @param {string|undefined} origin - The Origin header from the incoming request
- * @param {Object} config - The resolved smart-cors configuration
+ * @param {Object} config - The resolved node-smart-cors configuration
  * @returns {{ allowed: boolean, origin: string|null, reason: string|null }}
  */
 function matchOrigin(origin, config) {
